@@ -1,0 +1,44 @@
+# ── OS / editors ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+# Shared VS Code settings are committed; personal ones are not.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# ── Secrets (never commit) ─────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── Python ─────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ── Local database data (Docker volume mounted as a folder) ─
+pgdata/
+*.sqlite3
+*.db
+
+# ── Media of real people (never commit, including teammates) ─
+test_media/
+
+# ── Misc ───────────────────────────────────────────────────
+*.log
