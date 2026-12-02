@@ -34,6 +34,51 @@ The Sprint 1 backend is planned on the Trello board, card by card:
 
 How to install and run the server gets added here with BE-01.
 
+## Install and run
+
+You need Python 3.12. The server starts without a database; local PostgreSQL comes with the
+DB cards.
+
+**Windows (PowerShell)**
+
+```powershell
+cd Remini-BE
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+uvicorn app.main:app --reload
+```
+
+If PowerShell blocks `Activate.ps1`, run this once:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. If Python 3.12 is your only Python,
+`python -m venv .venv` works too.
+
+**macOS / Linux**
+
+```bash
+cd Remini-BE
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload
+```
+
+Then open:
+
+- <http://127.0.0.1:8000/health>: returns `{"status": "ok"}` when the server is running
+- <http://127.0.0.1:8000/docs>: Swagger, to try the API without the app
+
+**Before you push**
+
+```bash
+pip install ruff
+ruff check .
+ruff format --check .
+pytest
+```
+
 ## What's where (once the code arrives)
 
 ```
