@@ -76,7 +76,63 @@ ruff check .
 ruff format --check .
 pytest
 ```
+## Database
 
+Everyone runs the same PostgreSQL 16 locally with Docker Compose. You need
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) open
+(on Windows it also needs WSL: run `wsl --install --no-distribution` in an admin PowerShell, then restart).
+
+**Start it**
+
+```bash
+docker compose up -d
+docker compose ps        # wait until STATUS shows "healthy"
+```
+
+The database name, user, password and port come from your `.env`. Data is kept in the
+Docker volume `remini-pgdata`, so it survives `docker compose down` and restarts.
+
+> `DATABASE_URL` (used by the app) and the `POSTGRES_*` values (used by Docker) must match.
+> If you change the user, password, port or database name, change it in both places.
+
+**Run the migrations**
+
+```bash
+alembic upgrade head
+```
+
+Run it after every `git pull`. Tables are only created through migrations in
+`alembic/versions/`, never by hand. To make a new migration after changing `app/models/`:
+
+```bash
+alembic revision --autogenerate -m "add patients table"
+```
+
+**Reset it** (deletes all local data)
+
+```bash
+docker compose down -v
+docker compose up -d
+alembic upgrade head
+```
+
+**Check it works**
+
+```bash
+pytest tests/test_database_postgres.py -v
+```
+
+These tests check UTF8 and that Arabic text saves and reads back unchanged. They are skipped
+when the database isn't running.
+
+**Problems**
+
+- *`password authentication failed`*: another PostgreSQL on your laptop already uses port
+  5432. In your `.env`, set `POSTGRES_PORT=5433` and use `5433` in `DATABASE_URL` too, then
+  run `docker compose up -d` again.
+- *Password changed in `.env` but it still fails*: the user and password are set only when the
+  volume is first created. Reset the database (above).
+  
 ## What's where (once the code arrives)
 
 ```
