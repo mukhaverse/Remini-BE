@@ -45,6 +45,32 @@ tests/        pytest tests
 docs/         API contract and decisions
 ```
 
+## Data names (Sprint 1)
+
+Code and the API contract (BE-02) use the table and column names from the ER diagram.
+Sprint 1 builds only `patients`, `memories`, `sessions`, `session_memories` and
+`reactions`, with these differences from the ER (Jira ARP-51):
+
+- No `users` table yet, so `patients.caregiver_id`, `memories.uploaded_by` and
+  `sessions.caregiver_id` are left out until Sprint 2.
+- `reactions.model_version` is added (e.g. `smile-v1`).
+- `reactions.confidence_score` and `sessions.planned_duration` can be NULL.
+
+### Value lists
+
+| Field | Allowed values |
+| --- | --- |
+| `memories.status` | `pending`, `approved`, `rejected` |
+| `sessions.status` | `in_progress`, `completed`, `ended_early` |
+| `reactions.emotion_type` | `positive`, `neutral`, `negative`, `unknown` |
+| `reactions.model_version` | `smile-v1` (Sprint 1) |
+
+### Units and time
+
+- `sessions.planned_duration` and `sessions.actual_duration` are in **seconds**
+  (pauses not counted in `actual_duration`).
+- All timestamps are stored in UTC (`timestamptz` in PostgreSQL), not `TIMESTAMP` as drawn in the ER.
+
 ## Rules
 
 - Don't push to `main`. Make a branch, open a PR, get one of us to approve.
