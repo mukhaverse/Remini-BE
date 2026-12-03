@@ -88,6 +88,36 @@ tests/        pytest tests
 docs/         API contract and decisions
 ```
 
+## Data names (Sprint 1)
+
+Code and the API contract (BE-02) use the table and column names from the ER diagram.
+Sprint 1 builds only `patients`, `memories`, `sessions`, `session_memories` and
+`reactions`. What Sprint 1 leaves out (Jira ARP-51):
+
+- No `users` table yet, so `patients.caregiver_id`, `memories.uploaded_by` and
+  `sessions.caregiver_id` are left out until Sprint 2.
+- No `patients.session_duration` yet: Sprint 1 has no session timer (ARP-83).
+- `tags`, `memory_tags`, `patient_relatives`, `invitations` and `patient_transfers`
+  come in Sprint 3.
+
+Team decision: each memory shown in a session has at most one reaction result, so
+`reactions.session_memory_id` is unique.
+
+### Value lists
+
+| Field | Allowed values |
+| --- | --- |
+| `memories.status` | `pending`, `approved`, `rejected` |
+| `sessions.status` | `in_progress`, `completed`, `ended_early` |
+| `reactions.emotion_type` | `positive`, `neutral`, `negative`, `unknown` |
+| `reactions.model_version` | `smile-v1` (Sprint 1) |
+
+### Units and time
+
+- `sessions.planned_duration` and `sessions.actual_duration` are in **seconds**
+  (pauses not counted in `actual_duration`).
+- All timestamps are stored in UTC (`timestamptz` in PostgreSQL).
+
 ## Rules
 
 - Don't push to `main`. Make a branch, open a PR, get one of us to approve.
