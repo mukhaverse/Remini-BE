@@ -23,16 +23,14 @@ Why these: [docs/decisions/0001-fastapi-postgresql-backend.md](docs/decisions/00
 
 ## Where we're at
 
-The repo is set up and **empty on purpose**: rules, checks and docs are in, the code isn't.
+The FastAPI skeleton is in and the server runs, with `GET /health` as its only endpoint.
 The Sprint 1 backend is planned on the Trello board, card by card:
 
 1. **SETUP-01:** this repo, branch rules and the starter CI check *(done)*
-2. **BE-01:** the FastAPI project skeleton and `GET /health`
+2. **BE-01:** the FastAPI project skeleton and `GET /health` *(done)*
 3. **DB-01 → DB-05:** tables, local PostgreSQL, migrations, test patient and photos
 4. **BE-02:** the API contract, agreed with the front-end team before endpoints are built
 5. **BE-03 → BE-08, TEST-01, TEST-02:** endpoints, error handling, tests, CI, tablet demo
-
-How to install and run the server gets added here with BE-01.
 
 ## Install and run
 
