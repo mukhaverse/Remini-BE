@@ -49,12 +49,16 @@ docs/         API contract and decisions
 
 Code and the API contract (BE-02) use the table and column names from the ER diagram.
 Sprint 1 builds only `patients`, `memories`, `sessions`, `session_memories` and
-`reactions`, with these differences from the ER (Jira ARP-51):
+`reactions`. What Sprint 1 leaves out (Jira ARP-51):
 
 - No `users` table yet, so `patients.caregiver_id`, `memories.uploaded_by` and
   `sessions.caregiver_id` are left out until Sprint 2.
-- `reactions.model_version` is added (e.g. `smile-v1`).
-- `reactions.confidence_score` and `sessions.planned_duration` can be NULL.
+- No `patients.session_duration` yet: Sprint 1 has no session timer (ARP-83).
+- `tags`, `memory_tags`, `patient_relatives`, `invitations` and `patient_transfers`
+  come in Sprint 3.
+
+Team decision: each memory shown in a session has at most one reaction result, so
+`reactions.session_memory_id` is unique.
 
 ### Value lists
 
@@ -69,7 +73,7 @@ Sprint 1 builds only `patients`, `memories`, `sessions`, `session_memories` and
 
 - `sessions.planned_duration` and `sessions.actual_duration` are in **seconds**
   (pauses not counted in `actual_duration`).
-- All timestamps are stored in UTC (`timestamptz` in PostgreSQL), not `TIMESTAMP` as drawn in the ER.
+- All timestamps are stored in UTC (`timestamptz` in PostgreSQL).
 
 ## Rules
 
