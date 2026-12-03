@@ -6,5 +6,7 @@ Import every table class here, so Alembic sees it when generating migrations:
 """
 
 from app.database import Base
+from app.models.memory import Memory
+from app.models.patient import Patient
 
-__all__ = ["Base"]
+__all__ = ["Base", "Memory", "Patient"]
