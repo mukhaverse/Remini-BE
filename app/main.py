@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 
-from app.routers import health
+from app.routers import health, sessions
 
 app = FastAPI(
     title="Remini API",
@@ -12,3 +12,4 @@ app = FastAPI(
 
 # One router per area. New areas are added here, e.g. patients.router, sessions.router.
 app.include_router(health.router)
+app.include_router(sessions.router)
