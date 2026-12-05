@@ -1,29 +1,30 @@
-"""Endpoints for a patient's sessions (BE-05)."""
+"""Endpoints for a patient's sessions (BE-05). See docs/API_CONTRACT.md."""
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DbSession
 
 from app.database import get_db
+from app.errors import ApiError
 from app.models import Patient, Reaction, Session, SessionMemory
-from app.schemas.session import SessionCard
+from app.schemas.sessions import SessionCard, SessionListOut
 
 router = APIRouter(tags=["sessions"])
 
 
-@router.get("/patients/{patient_id}/sessions", response_model=list[SessionCard])
+@router.get("/patients/{patient_id}/sessions", response_model=SessionListOut)
 def list_patient_sessions(
     patient_id: uuid.UUID,
     limit: int = Query(default=20, ge=1, le=100),
     db: DbSession = Depends(get_db),
-) -> list[SessionCard]:
+) -> SessionListOut:
     """The patient's finished sessions, newest first, for the dashboard cards."""
-    patient = db.get(Patient, patient_id)
-    if patient is None:
-        raise HTTPException(status_code=404, detail="patient_not_found")
+    if db.get(Patient, patient_id) is None:
+        raise ApiError(404, "patient_not_found", "Patient not found")
 
+    # One row per session. A photo with no reaction counts in photos_shown only.
     stmt = (
         select(
             Session.session_id,
@@ -47,4 +48,7 @@ def list_patient_sessions(
         .limit(limit)
     )
     rows = db.execute(stmt).all()
-    return [SessionCard(**row._mapping) for row in rows]
+    return SessionListOut(
+        patient_id=patient_id,
+        sessions=[SessionCard.model_validate(row._mapping) for row in rows],
+    )
