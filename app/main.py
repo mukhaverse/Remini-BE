@@ -2,6 +2,7 @@
 
 from fastapi import FastAPI
 
+from app.errors import add_error_handlers
 from app.routers import health, sessions
 
 app = FastAPI(
@@ -9,6 +10,9 @@ app = FastAPI(
     description="Back end for Remini, the adaptive reminiscence platform.",
     version="0.1.0",
 )
+
+# Every error uses the shape in docs/API_CONTRACT.md.
+add_error_handlers(app)
 
 # One router per area. New areas are added here, e.g. patients.router, sessions.router.
 app.include_router(health.router)

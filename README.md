@@ -108,6 +108,22 @@ Run it after every `git pull`. Tables are only created through migrations in
 alembic revision --autogenerate -m "add patients table"
 ```
 
+**Add the test data**
+
+```bash
+python -m scripts.seed           # safe to run again: it updates instead of adding twice
+python -m scripts.seed --reset   # also deletes the test patient's old sessions
+```
+
+It adds one test patient and her 12 stock photos from `media/`, all `approved`, in the
+order set by `manual_order`. The IDs are fixed, so they are the same on every laptop:
+
+- Patient: `a1b2c3d4-0000-0000-0000-000000000001`
+- Photos: `a1b2c3d4-0000-0000-0000-000000000101` to `...000000000112`
+
+`image_url` holds only the file name (e.g. `01-old-house-jeddah.jpg`); the API adds
+`MEDIA_BASE_URL` in front. Run the seed again after a database reset.
+
 **Reset it** (deletes all local data)
 
 ```bash
