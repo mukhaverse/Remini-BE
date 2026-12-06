@@ -98,7 +98,7 @@ Answers when the server is running. It doesn't touch the database, and the app s
 
 ### 2. `GET /patients/{patient_id}`
 
-The patient's name for the dashboard header.
+The patient's name and birth date for the dashboard header. `birth_date` is `YYYY-MM-DD`; the app works out the age from it.
 
 **200**
 
@@ -106,7 +106,8 @@ The patient's name for the dashboard header.
 ```json
 {
   "patient_id": "a1b2c3d4-0000-0000-0000-000000000001",
-  "name": "فاطمة أحمد"
+  "name": "فاطمة أحمد",
+  "birth_date": "1948-03-15"
 }
 ```
 
@@ -121,7 +122,7 @@ The photos to show in a new session, in order.
 
 - Only **approved** photos that aren't deleted (FR-32).
 - Order: `manual_order` first (1, 2, 3 ...), then photos without one, oldest first.
-- `image_url` is a full URL the tablet can open: `MEDIA_BASE_URL` + the file name.
+- `image_url` is a full URL the tablet can open: `MEDIA_BASE_URL` + the file name, URL-encoded (a space becomes `%20`).
 - No photos: `memories` is an empty list, and the app shows "no memories" (UC-13 A1).
 
 **200**
