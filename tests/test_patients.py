@@ -131,6 +131,15 @@ def test_image_url_is_a_full_url(client: TestClient, db: DbSession) -> None:  # 
     assert memory["image_url"].endswith("/media/wedding.jpg")
 
 
+def test_image_url_is_url_encoded(client: TestClient, db: DbSession) -> None:  # noqa: F811
+    patient, _ = add_patient(db, photos=0)
+    add_memory(db, patient, "trip #2 a?b.jpg", manual_order=1)
+
+    memory = client.get(f"/patients/{patient.patient_id}/session-photos").json()["memories"][0]
+
+    assert memory["image_url"].endswith("/media/trip%20%232%20a%3Fb.jpg")
+
+
 def test_other_patients_photos_are_not_listed(client: TestClient, db: DbSession) -> None:  # noqa: F811
     patient, _ = add_patient(db, photos=0)
     other, _ = add_patient(db, photos=2)

@@ -1,6 +1,7 @@
 """Endpoints for a patient: the dashboard header and the photos to show (BE-03)."""
 
 import uuid
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
@@ -56,7 +57,7 @@ def get_session_photos(patient_id: uuid.UUID, db: DbSession = Depends(get_db)) -
             SessionPhoto(
                 memory_id=m.memory_id,
                 description=m.description,
-                image_url=f"{media_base_url}/{m.image_url}",
+                image_url=f"{media_base_url}/{quote(m.image_url)}",
                 manual_order=m.manual_order,
             )
             for m in memories
