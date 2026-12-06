@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from sqlalchemy import MetaData, create_engine
+from sqlalchemy import Engine, MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -24,8 +24,27 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-# The engine connects lazily: nothing touches the database until the first query.
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+# If the database doesn't answer (stopped, or Docker still holding its port), give up after
+# this many seconds per address and send the app a 500. psycopg's default is 130 seconds per
+# address, and "localhost" is often two (IPv6 and IPv4): over 4 minutes (BE-07).
+CONNECT_TIMEOUT_SECONDS = 5
+
+
+def make_engine(database_url: str) -> Engine:
+    """The engine connects lazily: nothing touches the database until the first query.
+
+    hide_parameters: a database error never shows the values sent with the query (a name, a
+    description ...), so they can't reach the logs (BE-07).
+    """
+    return create_engine(
+        database_url,
+        pool_pre_ping=True,
+        hide_parameters=True,
+        connect_args={"connect_timeout": CONNECT_TIMEOUT_SECONDS},
+    )
+
+
+engine = make_engine(get_settings().database_url)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
