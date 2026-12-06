@@ -106,7 +106,8 @@ The patient's name for the dashboard header.
 ```json
 {
   "patient_id": "a1b2c3d4-0000-0000-0000-000000000001",
-  "name": "فاطمة أحمد"
+  "name": "فاطمة أحمد",
+  "birth_date": "1948-03-15"
 }
 ```
 

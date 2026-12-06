@@ -1,6 +1,7 @@
 """Shapes for /patients endpoints. See docs/API_CONTRACT.md."""
 
 import uuid
+from datetime import date
 
 from pydantic import BaseModel
 
@@ -10,6 +11,7 @@ class PatientOut(BaseModel):
 
     patient_id: uuid.UUID
     name: str
+    birth_date: date  # YYYY-MM-DD; the app works out the age from it
 
 
 class SessionPhoto(BaseModel):
