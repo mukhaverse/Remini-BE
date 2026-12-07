@@ -5,7 +5,7 @@ contract: the front-end repo links here. The Pydantic models in `app/schemas/` f
 and `tests/test_api_contract.py` checks every example below against them.
 
 - **Status:** draft, waiting for the front-end team's review (BE-02)
-- **Version:** 0.1.0
+- **Version:** 0.1.1
 - **Try it live:** <http://127.0.0.1:8000/docs> (Swagger), as each endpoint is built
 
 ## Basics
@@ -70,6 +70,9 @@ Every error has the same shape:
 | `memory_not_approved` | 422 | A `memory_id` in `POST /sessions` isn't approved yet |
 | `session_conflict` | 409 | The `session_id` is already saved for a **different** patient |
 | `payload_too_large` | 413 | The request body is over 1 MB |
+| `not_found` | 404 | No endpoint at that path (a typo in the URL) |
+| `method_not_allowed` | 405 | The path exists but not with that method, e.g. `DELETE /health` |
+| `http_error` | other | Any other HTTP error the server raises itself; `message` says which |
 | `internal_error` | 500 | Anything unexpected. No SQL or stack trace is ever sent |
 
 ## Endpoints
@@ -312,4 +315,5 @@ Everything the summary page and the session details page need.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.1.1 | 2026-12-06 | Error codes `not_found`, `method_not_allowed` and `http_error` added: the server already sent them (BE-07) |
 | 0.1.0 | 2026-12-04 | First draft for Sprint 1 (BE-02): 6 endpoints, names from the database |
