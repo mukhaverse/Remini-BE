@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.orm import Session as DbSession
 
@@ -110,9 +110,12 @@ def app_using(other: Engine) -> Iterator[None]:
 
 
 def test_a_database_error_is_500_without_sql_or_stack_trace(
-    client: TestClient, caplog: pytest.LogCaptureFixture
+    client: TestClient, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with app_using(create_engine("postgresql+psycopg://nobody:wrong@127.0.0.1:1/none")):
+    # The app's own time limit, shortened: on Windows a closed port isn't refused at once, and
+    # without a limit this test waited psycopg's default 130 seconds (found in TEST-01).
+    monkeypatch.setattr(database, "CONNECT_TIMEOUT_SECONDS", 2)
+    with app_using(database.make_engine("postgresql+psycopg://nobody:wrong@127.0.0.1:1/none")):
         response = client.get(f"/patients/{uuid.uuid4()}")
 
     assert response.status_code == 500
