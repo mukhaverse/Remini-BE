@@ -190,6 +190,23 @@ Team decision: each memory shown in a session has at most one reaction result, s
   (pauses not counted in `actual_duration`).
 - All timestamps are stored in UTC (`timestamptz` in PostgreSQL).
 
+## Tablet demo (Sprint 1)
+
+For the review, the tablet reaches this laptop over Wi-Fi, so the server listens on every network
+card instead of only `127.0.0.1`:
+
+```bash
+python -m scripts.network_info                    # this laptop's IP and the exact lines to use
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+**Demo laptop IP:** `<IP from scripts.network_info>`. It changes with the network, so update it
+on the day of the review. `MEDIA_BASE_URL` in `.env` must use the same IP, or photos won't load
+on the tablet.
+
+All the steps, the NFR-4 check (`python -m scripts.check_no_images`) and fixes for common
+problems: [docs/DEMO.md](docs/DEMO.md).
+
 ## Rules
 
 - Don't push to `main`. Make a branch, open a PR, get one of us to approve.
