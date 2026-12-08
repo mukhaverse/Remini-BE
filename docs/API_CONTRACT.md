@@ -6,6 +6,7 @@ and `tests/test_api_contract.py` checks every example below against them.
 
 - **Status:** draft, waiting for the front-end team's review (BE-02)
 - **Version:** 0.1.1
+- **Keeping both repos in step:** [CONTRACT_TODO.md](CONTRACT_TODO.md)
 - **Try it live:** <http://127.0.0.1:8000/docs> (Swagger), as each endpoint is built
 
 ## Basics

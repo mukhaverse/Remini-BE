@@ -5,7 +5,9 @@ order. These double as material for the report (Chapter 4/5 justifications).
 
 Decisions that affect the app as well live in the front-end repo's
 [`docs/decisions/`](https://github.com/r-omar71/Remini-FE/tree/main/docs/decisions)
-(for example 0002, on-device emotion analysis, and 0004, separate repos).
+(for example 0002, on-device emotion analysis, 0004, separate repos, and
+[0005](https://github.com/r-omar71/Remini-FE/blob/main/docs/decisions/0005-connect-app-to-backend.md),
+connecting the app through this repo's API contract).
 
 | # | Decision | Status |
 | --- | --- | --- |
