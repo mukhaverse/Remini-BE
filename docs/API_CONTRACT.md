@@ -4,8 +4,11 @@ How the Remini app and this server talk to each other. This file is the **only c
 contract: the front-end repo links here. The Pydantic models in `app/schemas/` follow it exactly,
 and `tests/test_api_contract.py` checks every example below against them.
 
-- **Status:** draft, waiting for the front-end team's review (BE-02)
+- **Status:** agreed with the front-end team on 2026-12-10: the app on Remini-FE `main` reads and
+  sends exactly these shapes ([Remini-FE#4](https://github.com/r-omar71/Remini-FE/pull/4)), tested
+  end to end on an iPad (BE-02)
 - **Version:** 0.1.1
+- **Keeping both repos in step:** [CONTRACT_TODO.md](CONTRACT_TODO.md)
 - **Try it live:** <http://127.0.0.1:8000/docs> (Swagger), as each endpoint is built
 
 ## Basics
@@ -315,5 +318,6 @@ Everything the summary page and the session details page need.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.1.1 | 2026-12-10 | No change to the shapes: agreed with the front-end team, and the app matches it (Remini-FE#4) |
 | 0.1.1 | 2026-12-06 | Error codes `not_found`, `method_not_allowed` and `http_error` added: the server already sent them (BE-07) |
 | 0.1.0 | 2026-12-04 | First draft for Sprint 1 (BE-02): 6 endpoints, names from the database |
