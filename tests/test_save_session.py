@@ -125,6 +125,31 @@ def test_in_progress_is_not_accepted(client: TestClient) -> None:  # noqa: F811
     assert response.json()["error"]["fields"] == ["status"]
 
 
+def test_missing_model_version_is_422(client: TestClient) -> None:  # noqa: F811
+    """TEST-01: each reaction must say which model read it."""
+    body = session_body(uuid.uuid4(), FAKE, ["positive"])
+    del body["session_memories"][0]["reaction"]["model_version"]
+
+    response = client.post("/sessions", json=body)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "validation_error"
+    assert response.json()["error"]["fields"] == ["session_memories.0.reaction.model_version"]
+
+
+@pytest.mark.parametrize("confidence", [1.01, 2, -0.5])
+def test_confidence_outside_0_to_1_is_422(client: TestClient, confidence: float) -> None:  # noqa: F811
+    """TEST-01: confidence_score over 1 (or under 0) is refused."""
+    body = session_body(uuid.uuid4(), FAKE, ["positive"])
+    body["session_memories"][0]["reaction"]["confidence_score"] = confidence
+
+    response = client.post("/sessions", json=body)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "validation_error"
+    assert response.json()["error"]["fields"] == ["session_memories.0.reaction.confidence_score"]
+
+
 # ---------- with the database ----------
 
 
@@ -327,6 +352,25 @@ def test_a_session_with_zero_reactions_is_accepted(
     assert response.status_code == 201
     assert count(db, SessionMemory, body["session_id"]) == 2
     assert count(db, Reaction, body["session_id"]) == 0
+
+
+def test_a_reaction_without_confidence_score_is_saved(
+    client: TestClient,  # noqa: F811
+    db: DbSession,  # noqa: F811
+) -> None:
+    """TEST-01: the Sprint 1 smile rule sends no score. Left out, not only null, is accepted."""
+    patient, memories = add_patient(db, photos=1)
+    body = session_body(patient.patient_id, memories, ["positive"])
+    del body["session_memories"][0]["reaction"]["confidence_score"]
+
+    response = client.post("/sessions", json=body)
+
+    assert response.status_code == 201
+    reaction = db.scalars(
+        select(Reaction).join(SessionMemory).where(SessionMemory.session_id == body["session_id"])
+    ).one()
+    assert reaction.emotion_type == "positive"
+    assert reaction.confidence_score is None
 
 
 def test_an_error_while_saving_saves_nothing(
