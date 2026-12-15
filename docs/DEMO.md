@@ -18,8 +18,9 @@ alembic upgrade head
 python -m scripts.seed --reset
 ```
 
-`--reset` deletes earlier test sessions, so the new card on the dashboard is easy to spot. Leave
-it out to keep them.
+`--reset` deletes earlier test sessions and adds her 8 past sessions again (the newest is
+yesterday), so the dashboard has a history and the new card is easy to spot at the top. Leave it
+out to keep the sessions saved from the app; add `--no-history` for an empty dashboard.
 
 **3. The laptop's IP and the lines to use:**
 
@@ -56,7 +57,7 @@ made-up reactions.
 
 ## The demo
 
-1. The dashboard shows فاطمة and her past sessions (none after `--reset`).
+1. The dashboard shows فاطمة and her 8 past sessions (none with `--no-history`).
 2. Start a session. The camera check passes and the photos load one by one from the laptop.
 3. While each photo shows, the tablet reads her reaction. The camera picture never leaves the
    tablet.

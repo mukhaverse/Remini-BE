@@ -6,6 +6,7 @@ PostgreSQL isn't running.
 """
 
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -13,7 +14,16 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session as DbSession
 
 from app.models import Memory
-from scripts.seed import PATIENT, PATIENT_ID, PHOTOS, memory_id
+from scripts.seed import (
+    HISTORY,
+    PATIENT,
+    PATIENT_ID,
+    PHOTOS,
+    count_times_shown,
+    memory_id,
+    seed_sessions,
+    session_id,
+)
 from tests.test_save_session import session_body
 
 # ---------- the seed data, exactly as saved ----------
@@ -49,6 +59,62 @@ def test_every_seeded_photo_file_exists(client: TestClient, file_name: str) -> N
 
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/jpeg"
+
+
+# ---------- her past sessions ----------
+
+NOW = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
+
+
+def test_the_past_sessions_come_back_newest_first_with_their_counts(
+    client: TestClient, db: DbSession
+) -> None:
+    seed_sessions(db, NOW)
+    db.flush()
+
+    response = client.get(f"/patients/{PATIENT_ID}/sessions")
+
+    assert response.status_code == 200
+    cards = response.json()["sessions"]
+    assert [c["session_id"] for c in cards] == [str(session_id(i)) for i in range(len(HISTORY))]
+    assert cards[0]["start_time"] == "2026-12-14T10:30:00Z"  # 1 day ago, 10:30
+    for card, (_, _, _, seconds, pos, neu, unk, none, status) in zip(cards, HISTORY, strict=True):
+        assert card["actual_duration"] == seconds
+        assert card["status"] == status
+        assert card["photos_shown"] == pos + neu + unk + none
+        assert (card["positive_count"], card["neutral_count"]) == (pos, neu)
+        assert (card["negative_count"], card["unknown_count"]) == (0, unk)
+
+
+def test_a_past_session_opens_with_its_photos_inside_its_time(
+    client: TestClient, db: DbSession
+) -> None:
+    seed_sessions(db, NOW)
+    db.flush()
+
+    detail = client.get(f"/sessions/{session_id(2)}").json()
+
+    start, end = detail["start_time"], detail["end_time"]
+    assert [m["display_order"] for m in detail["memories"]] == list(range(1, 10))
+    assert len({m["memory_id"] for m in detail["memories"]}) == 9
+    assert all(start <= m["shown_at"] < end for m in detail["memories"])
+    assert sum(m["reaction"] is None for m in detail["memories"]) == 1
+
+
+def test_seeding_the_sessions_again_adds_nothing_twice(client: TestClient, db: DbSession) -> None:
+    seed_sessions(db, NOW)
+    db.flush()
+    seed_sessions(db, NOW)
+    db.flush()
+    count_times_shown(db)
+    db.flush()
+
+    cards = client.get(f"/patients/{PATIENT_ID}/sessions").json()["sessions"]
+    shown = sum(pos + neu + unk + none for _, _, _, _, pos, neu, unk, none, _ in HISTORY)
+
+    assert len(cards) == len(HISTORY)
+    times_shown = [db.get(Memory, memory_id(order)).times_shown for order in range(1, 13)]
+    assert sum(times_shown) == shown
 
 
 # ---------- Arabic and English text comes back exactly as saved ----------

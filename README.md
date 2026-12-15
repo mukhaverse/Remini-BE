@@ -113,13 +113,18 @@ alembic revision --autogenerate -m "add patients table"
 ```bash
 python -m scripts.seed           # safe to run again: it updates instead of adding twice
 python -m scripts.seed --reset   # also deletes the test patient's old sessions
+python -m scripts.seed --no-history   # without the 8 past sessions
 ```
 
 It adds one test patient and her 12 stock photos from `media/`, all `approved`, in the
-order set by `manual_order`. The IDs are fixed, so they are the same on every laptop:
+order set by `manual_order`, and 8 past sessions over the last two months (the same ones the
+app's `MockPatientApi` shows), so the dashboard and its chart have data. Each run dates them back
+from today again; sessions saved from the app are kept unless you pass `--reset`. The IDs are
+fixed, so they are the same on every laptop:
 
 - Patient: `a1b2c3d4-0000-0000-0000-000000000001`
 - Photos: `a1b2c3d4-0000-0000-0000-000000000101` to `...000000000112`
+- Past sessions: `00000000-0000-4000-8000-000000000200` (newest) to `...000000000207`
 
 `image_url` holds only the file name (e.g. `01-old-house-jeddah.jpg`); the API adds
 `MEDIA_BASE_URL` in front. Run the seed again after a database reset.
